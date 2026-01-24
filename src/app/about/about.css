@@ -11,3 +11,41 @@
   z-index: 99999;
   backdrop-filter: blur(2px);
 }
+
+.content-container {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  width: 100vw;
+  height: fit-content;
+  padding: 0 20px;
+
+}
+
+.animation-container {
+  position: relative;
+  box-sizing: border-box;
+  margin: auto;
+  background-color: rgba(0, 0, 0, 0.5);
+  /* background-image: url(/resources/mainbg.png); */
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-position: bottom center;
+  background-blend-mode: luminosity;
+  padding: 20px;
+  border-radius: 8px;
+  height: 600px;
+  width: 100vw;
+  max-width: 1920px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  overflow: auto;
+}
+
+/* Desktop styles */
+@media screen and (min-width: 768px) {
+  .content-container {
+    padding: 0 100px;
+  }
+}

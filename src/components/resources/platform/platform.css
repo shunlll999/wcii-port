@@ -1,0 +1,19 @@
+.platform-container {
+  position: absolute;
+  /* bottom: 48px; */
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  background-size: cover;
+  background-blend-mode: luminosity;
+}
+
+.platform {
+  position: absolute;
+  bottom: 150px;
+  left: 450px;
+  width: 100%;
+  height: 100px;
+  filter: blur(2px);
+}

@@ -1,16 +1,32 @@
 'use client';
-import { use, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import './hero.css'
 
 type ActionsTypes = 'idle/' | 'run/' | 'jump/' | 'hurt/';
 
-const Hero = ({ atlas, imageSrc }: { atlas: any, imageSrc: string }) => {
+interface AtlasFrame {
+  frame: {
+    x: number;
+    y: number;
+    w: number;
+    h: number;
+  };
+}
+
+interface Atlas {
+  frames: Record<string, AtlasFrame>;
+}
+
+const Hero = ({ atlas, imageSrc }: { atlas: Atlas, imageSrc: string }) => {
   const heroRef = useRef<HTMLDivElement>(null);
+  const blockLHeroRef = useRef<HTMLDivElement>(null);
+  const blockRHeroRef = useRef<HTMLDivElement>(null);
+  const blockTHeroRef = useRef<HTMLDivElement>(null);
+  const blockBHeroRef = useRef<HTMLDivElement>(null);
   const [action, setAction] = useState<ActionsTypes>('idle/');
   const actionRef = useRef<ActionsTypes>(action);
-  const [frameIndex, setFrameIndex] = useState<number>(0);
 
-  const positionRef = useRef({ x: 0, y: 0 });
+  const positionRef = useRef({ x: 0, y: 375 });
   const directionRef = useRef(1);
   const keysPressed = useRef<Set<string>>(new Set());
   const speed = 5;
@@ -22,17 +38,17 @@ const Hero = ({ atlas, imageSrc }: { atlas: any, imageSrc: string }) => {
     actionRef.current = action;
   }, [action]);
 
-  const drawFrame = (frameKey: string) => {
-    if (heroRef.current && atlas.frames[frameKey]) {
-      const frameData = atlas.frames[frameKey].frame;
-      heroRef.current.style.backgroundImage = `url(${imageSrc})`;
-      heroRef.current.style.width = `${frameData.w}px`;
-      heroRef.current.style.height = `${frameData.h}px`;
-      heroRef.current.style.backgroundPosition = `-${frameData.x}px -${frameData.y}px`;
-    }
-  }
-
   useEffect(() => {
+    const drawFrame = (frameKey: string) => {
+      if (heroRef.current && atlas.frames[frameKey]) {
+        const frameData = atlas.frames[frameKey].frame;
+        heroRef.current.style.backgroundImage = `url(${imageSrc})`;
+        heroRef.current.style.width = `${frameData.w}px`;
+        heroRef.current.style.height = `${frameData.h}px`;
+        heroRef.current.style.backgroundPosition = `-${frameData.x}px -${frameData.y}px`;
+      }
+    }
+
     const currentFrames = Object.keys(atlas.frames)
       .filter(key => key.includes(action))
       .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
@@ -70,7 +86,45 @@ const Hero = ({ atlas, imageSrc }: { atlas: any, imageSrc: string }) => {
 
   useEffect(() => {
     const moveInterval = setInterval(() => {
-      if (!heroRef.current) return;
+      if (!heroRef.current && !blockRHeroRef.current) return;
+      if (heroRef.current && blockRHeroRef.current) {
+        const heroRect = heroRef.current.getBoundingClientRect();
+        const blockRRect = blockRHeroRef.current.getBoundingClientRect();
+        const blockLRect = blockLHeroRef.current!.getBoundingClientRect();
+        const blockTRect = blockTHeroRef.current!.getBoundingClientRect();
+        const blockBRect = blockBHeroRef.current!.getBoundingClientRect();
+
+        // ตรวจสอบการชนกันทางซ้าย
+        if (heroRect.left <= blockLRect.right &&
+            heroRect.right > blockLRect.right &&
+            heroRect.bottom > blockLRect.top &&
+            heroRect.top < blockLRect.bottom) {
+          positionRef.current.x = blockLRect.right + (positionRef.current.x - heroRect.left);
+        }
+
+        if (heroRect.top <= blockTRect.bottom &&
+            heroRect.bottom > blockTRect.bottom &&
+            heroRect.right > blockTRect.left &&
+            heroRect.left < blockTRect.right) {
+          positionRef.current.y = blockTRect.bottom + (positionRef.current.y - heroRect.top);
+        }
+
+        // ตรวจสอบการชนกันทางล่าง
+        if (heroRect.bottom >= blockBRect.top &&
+            heroRect.top < blockBRect.top &&
+            heroRect.right > blockBRect.left &&
+            heroRect.left < blockBRect.right) {
+          positionRef.current.y = blockBRect.top - heroRect.height - (heroRect.top - positionRef.current.y);
+        }
+
+        // ตรวจสอบการชนกันทางขวา
+        if (heroRect.right >= blockRRect.left &&
+            heroRect.left < blockRRect.left &&
+            heroRect.bottom > blockRRect.top &&
+            heroRect.top < blockRRect.bottom) {
+          positionRef.current.x = blockRRect.left - heroRect.width - (heroRect.left - positionRef.current.x);
+        }
+      }
       let moved = false;
 
       if (keysPressed.current.has('ArrowRight')) {
@@ -90,15 +144,19 @@ const Hero = ({ atlas, imageSrc }: { atlas: any, imageSrc: string }) => {
       }
 
       if (keysPressed.current.has('ArrowDown')) {
-        positionRef.current.y += speed
+        positionRef.current.y += speed;
         moved = true;
       }
 
-      heroRef.current.style.transform = `translateX(${positionRef.current.x}px) translateY(${positionRef.current.y}px) scaleX(${directionRef.current})`;
-      setFrameIndex(positionRef.current.x);
+      if (heroRef.current) {
+        heroRef.current.style.transform = `translateX(${positionRef.current.x}px) translateY(${positionRef.current.y}px) scaleX(${directionRef.current})`;
+      }
 
-      const percent = (positionRef.current.x / window.innerWidth) * 100;
-      console.log('Position percent across screen:', percent.toFixed(2));
+
+      if (!moved && actionRef.current !== 'jump/') {
+        setAction('idle/');
+      }
+
 
     }, 1000 / 60);
 
@@ -143,23 +201,13 @@ const Hero = ({ atlas, imageSrc }: { atlas: any, imageSrc: string }) => {
   }, []);
 
   return (
-    <>
-    <div className="bg-image" style={{
-        position: 'absolute',
-        top: '344px',
-        width: '100%',
-        height: '262px',
-        backgroundPosition: '0px 618px',
-        backgroundImage: `url(/resources/indestructo-iphone-highway2.jpg)`,
-        filter: 'grayscale(1) blur(3px)',
-        zIndex: 9999999,
-        maskImage: `radial-gradient(circle at ${positionRef.current.x + 1100}px 50%,rgba(63, 94, 251, 0) 0%, rgba(252, 70, 107, 1) 30%)`,
-       }} />
-    <div ref={heroRef} className='hero-container'>
-        {/* ต้องตั้ง position: absolute หรือ relative ให้ hero ด้วยถ้าจะใช้ left/top แต่วิธีนี้เราใช้ transform ไม่ต้องห่วง */}
-      <div id="hero" />
+    <div>
+      <div ref={blockRHeroRef} className='blocked-area right' />
+      <div ref={blockTHeroRef} className='blocked-area top' />
+      <div ref={heroRef} className='hero-container' />
+      <div ref={blockLHeroRef} className='blocked-area left' />
+      <div ref={blockBHeroRef} className='blocked-area bottom' />
     </div>
-    </>
   );
 }
 

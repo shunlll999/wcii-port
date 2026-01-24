@@ -1,22 +1,44 @@
 .hero-container {
-  position: fixed;
-  bottom: 50%;
-  left: 50%;
+  position: absolute;
   display: flex;
   justify-content: center;
   align-items: center;
   height: 120px;
   width: 100px;
   z-index: 9999;
+  transform: translateX(-50px) translateY(370px);
+  filter: drop-shadow(0 -16px 20px rgba(140, 26, 201, 0.586));
 }
 
-#hero {
-  display: block;
-  width: 50px;
-  height: 50px;
-  padding: 20px;
-  border-radius: 8px;
-  text-align: center;
+.blocked-area {
+  position: absolute;
+  width: 10px;
+  height: 100%;
+  z-index: 9998;
+}
+
+.blocked-area.right {
+  top: 0;
+  right: 0;
+}
+
+.blocked-area.top {
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 10px;
+}
+
+.blocked-area.left {
+  left: 0;
+  top: 0;
+}
+
+.blocked-area.bottom {
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 10px;
 }
 
 

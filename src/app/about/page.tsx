@@ -1,5 +1,6 @@
 import Hero from "@/components/resources/hero";
 import './about.css'
+import Platform from "@/components/resources/platform";
 
 const metadata = {
   title: 'About Us',
@@ -21,18 +22,12 @@ const About = async() => {
     <div>
       <h1>About Us</h1>
       <p>This is the about page of our Next.js application.</p>
-      <pre>{JSON.stringify(atlas.meta, null, 2)}</pre>
-      <Hero atlas={atlas} imageSrc={imageSrc} />
-      <div className="bg-image" style={{
-        position: 'absolute',
-        top: '344px',
-        width: '100%',
-        height: '262px',
-        backgroundPosition: '0px 618px',
-        backgroundImage: `url(/resources/indestructo-iphone-highway2.jpg)`,
-        filter: 'grayscale(1)',
-        zIndex: -1,
-       }} />
+      <div className="content-container">
+        <div className="animation-container">
+          <Platform  atlas={atlas} imageSrc={imageSrc}/>
+          <Hero atlas={atlas} imageSrc={imageSrc} />
+        </div>
+      </div>
     </div>
   );
 }
