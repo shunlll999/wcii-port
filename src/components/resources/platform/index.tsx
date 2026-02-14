@@ -23,7 +23,7 @@ const Platform =  ({ atlas, imageSrc }: { atlas: Atlas, imageSrc: string }) => {
 
   return <div className="platform-container">
     {frameData && (
-      <>
+      <div>
       <div
           className="platform"
           style={{
@@ -111,7 +111,7 @@ const Platform =  ({ atlas, imageSrc }: { atlas: Atlas, imageSrc: string }) => {
              zIndex:99999999,
           }}
         />
-      </>
+      </div>
     )}
   </div>;
 };
